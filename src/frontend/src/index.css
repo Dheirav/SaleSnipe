@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-slate-50 text-slate-900 antialiased; font-variant-numeric: tabular-nums; }
+  h1, h2 { text-wrap: balance; }
+  ::selection { @apply bg-primary-200 text-slate-900; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-primary-600; }
+  input { caret-color: #0284c7; }
+  a, button, input, select, label { touch-action: manipulation; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 text-sm font-semibold disabled:opacity-50;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn-primary { @apply btn bg-primary-600 text-white hover:bg-primary-700; }
+  .btn-quiet { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100; }
+  .field {
+    @apply min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-500 sm:text-sm;
+  }
+  .panel { @apply rounded-xl border border-slate-200 bg-white; }
+  .menu { animation: menu-in 160ms cubic-bezier(0.23, 1, 0.32, 1); transform-origin: top; }
+}
+
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu { animation: none; }
+  .btn { transition: background-color 160ms ease; }
+  .btn:active:not(:disabled) { transform: none; }
+}
