@@ -30,6 +30,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     <label className="block text-sm font-medium text-slate-700">
       {label}
       <input type={type} name={key} spellCheck={false} required autoComplete={autoComplete} minLength={type === 'password' && creating ? 8 : undefined}
+        maxLength={{ name: 80, email: 254, password: 72 }[key]}
         className="field mt-1" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
     </label>
   );

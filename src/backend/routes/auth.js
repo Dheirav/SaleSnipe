@@ -19,10 +19,16 @@ router.post('/register', limit, wrap(async (req, res) => {
   const email = text(req.body?.email).toLowerCase();
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
   if (!name) throw fail(400, 'Enter your name');
+  if (name.length > 80) throw fail(400, 'Name can be at most 80 characters');
   if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw fail(400, 'Enter a valid email address');
   if (password.length < 8) throw fail(400, 'Password needs at least 8 characters');
-  if (await User.exists({ email })) throw fail(400, 'Could not register with that email');
-  res.status(201).json(session(await User.create({ name, email, password })));
+  // bcrypt silently ignores everything past 72 bytes.
+  if (Buffer.byteLength(password) > 72) throw fail(400, 'Password can be at most 72 characters');
+  const taken = () => fail(400, 'Could not register with that email');
+  if (await User.exists({ email })) throw taken();
+  // Two submits can both pass the check above; the unique index catches the second.
+  const user = await User.create({ name, email, password }).catch((err) => { throw err.code === 11000 ? taken() : err; });
+  res.status(201).json(session(user));
 }));
 
 router.post('/login', limit, wrap(async (req, res) => {

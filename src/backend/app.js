@@ -31,7 +31,9 @@ function createApp() {
   app.use((err, req, res, next) => {
     const status = err.status || 500;
     if (status >= 500) console.error(`${req.method} ${req.path}:`, err);
-    res.status(status).json({ message: status >= 500 ? 'Something went wrong' : err.message });
+    // Parser errors quote the raw input, which means nothing to a person.
+    const message = status >= 500 ? 'Something went wrong' : err.type === 'entity.parse.failed' ? 'Invalid request' : err.message;
+    res.status(status).json({ message });
   });
   return app;
 }

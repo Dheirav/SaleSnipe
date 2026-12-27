@@ -74,6 +74,13 @@ describe('API, ingest and alerts', { skip: !uri && 'MONGODB_TEST_URI is not set'
     assert.equal(await Product.countDocuments({ key: 'boat airdopes 889' }), 0);
   });
 
+  test('long names and a double submit get an answer, not a crash', async () => {
+    const register = (body) => call('/auth/register', { method: 'POST', body: { name: 'B', password: 'password123', ...body } });
+    assert.equal((await register({ email: 'long@example.com', name: 'n'.repeat(81) })).status, 400);
+    const both = await Promise.all([1, 2].map(() => register({ email: 'twice@example.com' })));
+    assert.deepEqual(both.map((r) => r.status).sort(), [201, 400]);
+  });
+
   test('history records the first price and every change, large ones too', async () => {
     await saveOffer(listing('flipkart', 'F1', 1099));
     await saveOffer(listing('flipkart', 'F1', 399));
