@@ -81,6 +81,16 @@ describe('API, ingest and alerts', { skip: !uri && 'MONGODB_TEST_URI is not set'
     assert.deepEqual(both.map((r) => r.status).sort(), [201, 400]);
   });
 
+  test('a fetch is due only when none was recorded lately', async () => {
+    const { isDue } = require('../src/backend/services/refresh');
+    const FetchRun = require('../src/backend/models/FetchRun');
+    await FetchRun.deleteMany({});
+    assert.equal(await isDue(), true);
+    await FetchRun.create({ store: 'flipkart', query: 'x', ok: true, count: 0 });
+    assert.equal(await isDue(), false);
+    assert.equal(await isDue(1000, Date.now() + 5000), true);
+  });
+
   test('history records the first price and every change, large ones too', async () => {
     await saveOffer(listing('flipkart', 'F1', 1099));
     await saveOffer(listing('flipkart', 'F1', 399));

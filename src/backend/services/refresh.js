@@ -26,6 +26,11 @@ async function gaps(limit) {
   }));
 }
 
+// True when no fetch, from here or from `npm run refresh`, has been recorded lately.
+async function isDue(maxAgeMs = 6 * 60 * 60 * 1000, now = Date.now()) {
+  return !(await FetchRun.exists({ at: { $gte: new Date(now - maxAgeMs) } }));
+}
+
 // Visits the stores and records how each visit went.
 async function refresh({ queries = config.queries, gapFill = config.gapFill, open = openBrowser, log = console.log } = {}) {
   if (running) return { skipped: true };
@@ -81,4 +86,4 @@ async function refresh({ queries = config.queries, gapFill = config.gapFill, ope
   }
 }
 
-module.exports = { refresh };
+module.exports = { refresh, isDue };

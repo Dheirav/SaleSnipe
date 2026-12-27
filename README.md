@@ -16,13 +16,10 @@ It is a small project with a narrow claim on purpose: one category and two store
 Needs Node 22.12 or later and MongoDB.
 
 ```bash
-npm ci
-npm ci --prefix src/frontend
-cp .env.example .env        # set JWT_SECRET, at least 32 characters
-npm run refresh             # first fetch; this can take half an hour
-npm run build --prefix src/frontend
-npm start                   # http://localhost:3000
+npm run up                  # http://localhost:3000
 ```
+
+That command creates `.env` with a random secret, uses the MongoDB already running on your machine or starts one with its data in `~/salesnipe-db`, installs and builds what is missing, and starts the server. If no prices have been fetched in the last six hours it fetches them in the background, which takes about half an hour the first time. Stop the server with Ctrl+C. If the command started MongoDB itself, stop that with `mongod --shutdown --dbpath ~/salesnipe-db`.
 
 For frontend development, run `npm start` in one terminal and `npm start --prefix src/frontend` in another. The dev server is on port 3001.
 

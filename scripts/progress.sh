@@ -4,7 +4,7 @@ log=${1:?usage: progress.sh <log> [--watch]}
 show() {
   now=$(date +%s); start=$(stat -c %W "$log")
   line=$(grep -E '^(search|gap) [0-9]+ of [0-9]+' "$log" | tail -1)
-  if grep -q '^{ ok:' "$log"; then echo "finished: $(grep '^{ ok:' "$log")"; return; fi
+  if grep -q '{ ok:' "$log"; then echo "finished: $(grep '{ ok:' "$log")"; return; fi
   [ -z "$line" ] && { echo "starting"; return; }
   set -- $line; phase=$1; done=$(($2 - 1)); total=${4%:}
   echo "PROGRESS: $done of $total ($phase)"
@@ -16,4 +16,4 @@ show() {
     [ "$done" -gt "$d0" ] && echo "ETA: $(TZ=Asia/Kolkata date -d "@$(( now + (total - done) * (now - t0) / (done - d0) ))" '+%d %b %H:%M') IST"
   fi
 }
-if [ "${2:-}" = --watch ]; then while :; do clear; show; grep -q '^{ ok:' "$log" && break; sleep 10; done; else show; fi
+if [ "${2:-}" = --watch ]; then while :; do clear; show; grep -q '{ ok:' "$log" && break; sleep 10; done; else show; fi

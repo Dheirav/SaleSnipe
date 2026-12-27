@@ -2,13 +2,13 @@
 //   node scripts/report.js            fetch reliability and price age per store
 //   node scripts/report.js matches    every cross-store match, to check by hand
 const mongoose = require('mongoose');
-const config = require('../src/backend/config');
+const { connect } = require('../src/backend/db');
 const FetchRun = require('../src/backend/models/FetchRun');
 const Offer = require('../src/backend/models/Offer');
 const Product = require('../src/backend/models/Product');
 
 (async () => {
-  await mongoose.connect(config.mongoUri);
+  await connect();
   if (process.argv[2] === 'matches') {
     let n = 0;
     for (const product of await Product.find().sort({ key: 1 }).lean()) {
@@ -35,4 +35,4 @@ const Product = require('../src/backend/models/Product');
     if (!runs.length) console.log('No fetches recorded yet. Run: npm run refresh');
   }
   await mongoose.disconnect();
-})().catch((err) => { console.error(err); process.exit(1); });
+})().catch((err) => { console.error(err.message); process.exit(1); });

@@ -5,6 +5,7 @@
   "main": "src/backend/server.js",
   "scripts": {
     "start": "node src/backend/server.js",
+    "up": "sh scripts/start.sh",
     "dev": "concurrently \"npm start\" \"npm --prefix src/frontend start\"",
     "build": "npm --prefix src/frontend run build",
     "refresh": "node scripts/refresh.js",
