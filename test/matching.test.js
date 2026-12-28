@@ -57,3 +57,8 @@ test('accessories are not earbuds', () => {
   assert.equal(isEarbuds('boAt Rockerz 255 Neckband'), false);
   assert.equal(isEarbuds('boAt Airdopes 141 with charging case'), true);
 });
+
+test('a repeated brand prefix and a bare colour do not split a model', () => {
+  assert.equal(key('ZEBRONICS Zeb Pods B11 Gray Earbuds Upto 27Hours Playback'), key('Zebronics Pods B11 True Wireless Earbuds | Bluetooth v6.0'));
+  assert.notEqual(key('ZEBRONICS Zeb Buds B11 Bluetooth Gaming'), key('Zebronics Pods B11 True Wireless Earbuds'));
+});

@@ -14,6 +14,8 @@ const STOP = new Set([
   'headset', 'headphones', 'bluetooth', 'with', 'w', 'in', 'ear', 'up', 'upto', 'bt',
   'and', 'for', 'noise', 'battery', 'gaming', 'dual', 'deep', 'open-ear', 'ows', 'active', 'noise-cancelling', 'hybrid',
 ]);
+// A colour after the model name, which some titles give without brackets.
+const COLOUR = /^(black|white|gray|grey|blue|green|red|pink|beige|purple|silver)$/;
 const SPEC = /^\d+(\.\d+)?(h|hr|hrs|hours?|mm|db|ms|mah)$/;
 
 const ACCESSORY = /\b(buds wireless ?\d\w*|cover|skin|pouch|ear ?pads?|replacement|case cover|protective|strap|lanyard|neckband|speaker|charger|cable)\b/i;
@@ -36,6 +38,8 @@ function identify(title) {
   if (!brand) return null;
 
   let rest = clean.slice(brand.length);
+  // Zebronics repeats itself as "Zeb" in front of the model on some listings only.
+  if (brand === 'zebronics') rest = rest.replace(/^ zeb[- ]/, ' ');
   // Sony's model number is the whole identity; a colour suffix like /bz is not.
   if (brand === 'sony') {
     const code = rest.match(/\bwf-?([a-z]{0,2}\d+[a-z]*)/);
@@ -58,6 +62,7 @@ function identify(title) {
     model.push(word);
     if (model.length > 6) return null; // a sentence, not a model name
   }
+  while (model.length > 1 && COLOUR.test(model.at(-1))) model.pop();
   // A bare line name ("Airdopes", "Nord Buds") is too vague to compare.
   const vague = ['', 'airdopes', 'buds', 'nord buds', 'wave', 'galaxy buds', 'air', 'quietcomfort'];
   if (vague.includes(model.join(' '))) return null;
