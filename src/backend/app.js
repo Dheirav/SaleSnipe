@@ -1,58 +1,41 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
-const productRoutes = require('./routes/productRoutes');
-const authRoutes = require('./routes/authRoutes');
-const alertRoutes = require('./routes/alertRoutes');
-const aiRoutes = require('./routes/aiRoutes');
-const watchlistRoutes = require('./routes/watchlistRoutes');
+const path = require('path');
+const fs = require('fs');
+const mongoose = require('mongoose');
+const config = require('./config');
 
-const app = express();
+function createApp() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(cors({ origin: config.origins }));
+  app.use(express.json({ limit: '10kb' }));
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Request logging middleware (only in development)
-if (process.env.NODE_ENV === 'development') {
-  app.use((req, res, next) => {
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
-    next();
+  app.get('/api/health', (req, res) => {
+    const ok = mongoose.connection.readyState === 1;
+    res.status(ok ? 200 : 503).json({ ok });
   });
+  app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/products', require('./routes/products'));
+  app.use('/api/me', require('./routes/me'));
+  app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
+
+  // With a built frontend present, one process serves the whole app.
+  const build = path.join(__dirname, '../frontend/build');
+  if (fs.existsSync(build)) {
+    app.use(express.static(build));
+    app.get('*', (req, res) => res.sendFile(path.join(build, 'index.html')));
+  }
+
+  // Request bodies are never logged: they carry passwords.
+  app.use((err, req, res, next) => {
+    const status = err.status || 500;
+    if (status >= 500) console.error(`${req.method} ${req.path}:`, err);
+    // Parser errors quote the raw input, which means nothing to a person.
+    const message = status >= 500 ? 'Something went wrong' : err.type === 'entity.parse.failed' ? 'Invalid request' : err.message;
+    res.status(status).json({ message });
+  });
+  return app;
 }
 
-// Routes
-app.use('/api/products', productRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/alerts', alertRoutes);
-app.use('/api/ai', aiRoutes);
-app.use('/api/watchlist', watchlistRoutes);
-
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
-});
-
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ 
-    message: 'Route not found',
-    path: req.url
-  });
-});
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(err.status || 500).json({ 
-    message: 'Something went wrong!',
-    error: process.env.NODE_ENV === 'development' ? err.message : 'Server Error'
-  });
-});
-
-module.exports = app; 
+module.exports = { createApp };
