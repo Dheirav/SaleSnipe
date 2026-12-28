@@ -15,5 +15,6 @@ show() {
     t0=${first% *}; d0=${first#* }
     [ "$done" -gt "$d0" ] && echo "ETA: $(TZ=Asia/Kolkata date -d "@$(( now + (total - done) * (now - t0) / (done - d0) ))" '+%d %b %H:%M') IST"
   fi
+  return 0
 }
 if [ "${2:-}" = --watch ]; then while :; do clear; show; grep -q '{ ok:' "$log" && break; sleep 10; done; else show; fi
