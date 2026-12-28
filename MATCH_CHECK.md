@@ -10,6 +10,14 @@
 | Does the app's price equal the store page's price? | 44 of 49 read. Vijay Sales 17 of 17, Flipkart 27 of 32 |
 | Did the app miss a match on the other store? | Yes for 2 models (3 rows), out of 26 single-store rows checked |
 
+## Follow-up the same day
+
+The table below records the check as it was first made. After it:
+
+- Rows 30, 31 and 41: fixed. The matching rules now ignore a repeated "Zeb" and a bare colour, and the three Vijay Sales Wave Beam 2 listings are pinned to the ANC model because their pages say Active Noise Cancelling. 9 of 127 products are now on both stores.
+- Rows 38 and 43: Flipkart's search and product pages agreed with each other on a second reading, so the app's price was only out of date.
+- Rows 32, 36 and 37: still open. Flipkart's search results and product page showed different prices within minutes of each other, and the app reports the search price.
+
 ## How to read this
 
 - The sample is up to two listings per store for each of the 7 products found on both stores, then single-store products in a fixed order unrelated to name or price. It is therefore weighted towards matched products and is not a random sample of all 248 listings.
@@ -20,7 +28,7 @@
 
 ## Your part
 
-1. Check rows 5, 30, 31, 32, 36, 37, 38, 41 and 43 first.
+1. Check rows 5, 32, 36 and 37 first.
 2. Then spot check ten rows marked right. If you disagree with any of them, check all 50.
 
 | # | Product | Listing | Stores | App price | Page price | Claude: match | Note | Yours |
